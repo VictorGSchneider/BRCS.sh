@@ -1137,6 +1137,8 @@ Options:
                         only the steps that touch your own files, for a
                         machine you do not administer. See below.
   --dry-run             Show what cleanup would do (use with --cleanup)
+  --cache-days N        Use with --cleanup: remove whole caches idle for N
+                        days or more (default 90; or BRCS_STALE_CACHE_DAYS)
   --list FILE           List contents of a backup file
   --schedule            Schedule the unattended cleanup two minutes after
                         each boot, as a root-owned systemd timer
@@ -1198,6 +1200,7 @@ Examples:
   $(basename "$0") --restore backup.zip     # Restore all from backup
   $(basename "$0") --dry-run --cleanup      # Preview cleanup actions
   $(basename "$0") --cleanup --unattended   # Safe subset only
+  $(basename "$0") --cleanup --cache-days 30  # Idle caches: 30+ days
   $(basename "$0") --list backup.zip        # Show backup contents
 
 Backups are written to: $BACKUP_DIR
@@ -1219,6 +1222,8 @@ while [ $# -gt 0 ]; do
         --dry-run)              DRY_RUN=1; shift ;;
         --unattended)           CLEANUP_SCOPE="safe"; shift ;;
         --user)                 CLEANUP_SCOPE="user"; shift ;;
+        --cache-days)           BRCS_STALE_CACHE_DAYS="${2:-}"; shift; [ $# -gt 0 ] && shift ;;
+        --cache-days=*)         BRCS_STALE_CACHE_DAYS="${1#*=}"; shift ;;
         --help|-h)              show_help; exit 0 ;;
         *)
             echo "Unknown option: $1"
@@ -1227,6 +1232,12 @@ while [ $# -gt 0 ]; do
             ;;
     esac
 done
+
+case "$BRCS_STALE_CACHE_DAYS" in
+    ''|*[!0-9]*|0)
+        echo "--cache-days / BRCS_STALE_CACHE_DAYS needs a positive whole number, got: '${BRCS_STALE_CACHE_DAYS}'"
+        exit 1 ;;
+esac
 
 # Execute CLI action if specified
 case "$ACTION" in

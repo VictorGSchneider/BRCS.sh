@@ -96,3 +96,23 @@ sweep() { bash "$SCRIPT" --cleanup --user </dev/null 2>&1; }
   run sweep
   [[ "$output" == *"No caches idle for 90+ days"* ]]
 }
+
+@test "--cache-days overrides the idle threshold" {
+  aged_cache 20 midtool
+  run bash "$SCRIPT" --cleanup --user --dry-run --cache-days 14 </dev/null
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Would remove stale cache: ~/.cache/midtool"* ]]
+  run bash "$SCRIPT" --cleanup --user --dry-run --cache-days=30 </dev/null
+  [[ "$output" == *"No caches idle for 30+ days"* ]]
+}
+
+@test "--cache-days rejects anything but a positive whole number" {
+  aged_cache 400 oldtool
+  for v in abc 0 -5 1.5; do
+    run bash "$SCRIPT" --cleanup --user --cache-days "$v" </dev/null
+    [ "$status" -eq 1 ]
+  done
+  run bash "$SCRIPT" --cleanup --user --cache-days </dev/null
+  [ "$status" -eq 1 ]
+  [ -d "$HOME/.cache/oldtool" ]
+}

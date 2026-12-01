@@ -118,8 +118,8 @@ If you run a privileged mode on a machine with no sudo, the error points
 you here.
 
 Set `BRCS_TMP_DIRS` to change which scratch directories step 13 sweeps
-(default `/tmp /var/tmp`), and `BRCS_STALE_CACHE_DAYS` to change step 11's
-idle threshold.
+(default `/tmp /var/tmp`), and `BRCS_STALE_CACHE_DAYS` (or `--cache-days N` on the command line) to change
+step 11's idle threshold.
 
 #### Scheduling it without root
 
