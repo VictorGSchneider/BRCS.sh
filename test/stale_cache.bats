@@ -27,7 +27,7 @@ aged_cache() {
 
 sweep() { bash "$SCRIPT" --cleanup --user </dev/null 2>&1; }
 
-@test "removes a cache nothing has touched in over 90 days" {
+@test "removes a cache nothing has touched in over 14 days" {
   aged_cache 200 oldtool
   sweep >/dev/null
   [ ! -d "$HOME/.cache/oldtool" ]
@@ -94,12 +94,12 @@ sweep() { bash "$SCRIPT" --cleanup --user </dev/null 2>&1; }
 @test "says so plainly when there is nothing idle" {
   aged_cache 5 activetool
   run sweep
-  [[ "$output" == *"No caches idle for 90+ days"* ]]
+  [[ "$output" == *"No caches idle for 14+ days"* ]]
 }
 
 @test "--cache-days overrides the idle threshold" {
   aged_cache 20 midtool
-  run bash "$SCRIPT" --cleanup --user --dry-run --cache-days 14 </dev/null
+  run bash "$SCRIPT" --cleanup --user --dry-run --cache-days 7 </dev/null
   [ "$status" -eq 0 ]
   [[ "$output" == *"Would remove stale cache: ~/.cache/midtool"* ]]
   run bash "$SCRIPT" --cleanup --user --dry-run --cache-days=30 </dev/null

@@ -41,7 +41,7 @@ Eleven steps, reporting the disk space freed at the end:
 | 8 | `docker system prune` | drops stopped containers |
 | 9 | Clear the Steam **shader** cache | |
 | 10 | Regenerable user caches: thumbnails, pip, npm, yarn | see below |
-| 11 | Whole caches idle 90+ days — programs you no longer use | see below |
+| 11 | Whole caches idle 14+ days — programs you no longer use | see below |
 | 12 | Leftovers: keep the 2 newest archives of each kind; sweep `.log`/`.bak` older than 30 days | see below |
 | 13 | Clear `/tmp` and `/var/tmp` | skips files in use |
 
@@ -52,7 +52,7 @@ not just cache), the trash (you may still want those files), or the Go
 module cache (regenerable, but gigabytes of re-download).
 
 Step 11 removes whole directories under `~/.cache` that nothing has
-written to in `BRCS_STALE_CACHE_DAYS` (default 90) — a program you stopped
+written to in `BRCS_STALE_CACHE_DAYS` (default 14) — a program you stopped
 using, or removed and whose cache outlived it. Age is the only honest
 signal here: a directory name under `~/.cache` rarely matches a binary
 name, so "is this program still installed" cannot be asked reliably, but
@@ -97,7 +97,7 @@ university cluster. It runs **seven steps and never invokes sudo once**:
 | `docker system prune` | needs no sudo if you are in the `docker` group |
 | Steam shader cache | lives in `$HOME` |
 | Regenerable caches (thumbnails, pip, npm, yarn) | live in `$HOME` |
-| Whole caches idle 90+ days | live in `$HOME` |
+| Whole caches idle 14+ days | live in `$HOME` |
 | Leftovers | lives in `$HOME` |
 | `/tmp` and `/var/tmp` | **restricted to files you own** — the rest is not yours to delete |
 
